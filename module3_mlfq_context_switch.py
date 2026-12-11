@@ -9,7 +9,7 @@ from collections import deque
 QUANTA = (2, 4, 8)  # turn length for Q0, Q1, Q2
 
 
-def simple_mlfq(bursts, quanta=QUANTA):
+def simple_mlfq(bursts, quanta=QUANTA, cs_cost=0):
     """
     First version: all processes arrive at time 0.
     bursts is a dictionary such as {"P1": 9, "P2": 3}.
@@ -22,11 +22,15 @@ def simple_mlfq(bursts, quanta=QUANTA):
     remaining = dict(bursts)
     timeline = []
     time = 0
+    last_pid = None
 
     while any(queues):
         # pick the highest queue that has a process waiting
         level = next(i for i, q in enumerate(queues) if q)
         pid = queues[level].popleft()
+        if last_pid is not None and last_pid != pid:
+            time += cs_cost
+        last_pid = pid
 
         run = min(quanta[level], remaining[pid])
         timeline.append((pid, time, time + run, level))
@@ -42,5 +46,5 @@ def simple_mlfq(bursts, quanta=QUANTA):
 
 
 if __name__ == "__main__":
-    for pid, start, end, level in simple_mlfq({"P1": 9, "P2": 3}):
+    for pid, start, end, level in simple_mlfq({"P1": 9, "P2": 3}, cs_cost=1):
         print(f"{start:>2} to {end:<2}  {pid}  (Q{level})")
