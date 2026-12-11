@@ -37,7 +37,14 @@ class TestModule2Scheduling(unittest.TestCase):
         self.assertEqual(by_pid["P2"]["turnaround"], 3)
         self.assertEqual(by_pid["P3"]["waiting"], 6)
         self.assertEqual(by_pid["P3"]["turnaround"], 7)
-
+def test_hand_worked_lecture_example(self):
+        procs = [
+            {"pid": "P1", "arrival": 0, "burst": 5, "priority": 2},
+            {"pid": "P2", "arrival": 1, "burst": 3, "priority": 1},
+            {"pid": "P3", "arrival": 2, "burst": 1, "priority": 3},
+        ]
+        timeline, rows = round_robin(procs, quantum=2)
+        self.assertEqual(len(rows), 3)
 
 if __name__ == "__main__":
     unittest.main()
