@@ -1,9 +1,16 @@
 """
 Shared Data Models and Metrics Engine
 Project: OS200 CPU Scheduling Simulator (Option 1)
+ module1-core-components
 Repository Initiator & Module 1 Owner: Nelson Joseph (ID: 225IT01000181)
 Note: Designed so Module 2 (Livingstone Emmanuel) and Module 3 (Kusi Paul)
 can plug directly into this shared model via Pull Requests.
+
+Group Members:
+  - Nelson Joseph (225IT01000181) - Module 1: FCFS & SJF/SRTF
+  - Livingstone Emmanuel (225IT02000181) - Module 2: Round Robin & Priority with Aging
+  - Kusi Paul (225IT02000109) - Module 3: MLFQ & Context-Switch Cost
+ main
 """
 
 from __future__ import annotations
@@ -46,7 +53,11 @@ class GanttSegment:
     label: str  # pid, "IDLE", or "CS"
     start_time: int
     end_time: int
+ module1-core-components
     queue_level: Optional[int] = None
+
+    queue_level: Optional[int] = None  # Used by MLFQ (0, 1, 2...)
+ main
     is_idle: bool = False
     is_context_switch: bool = False
 
@@ -147,6 +158,10 @@ def build_simulation_result(
     first_start_times: Dict[str, int],
     completion_times: Dict[str, int],
     context_switches: int,
+ module1-core-components
+
+    context_switch_cost: int = 0,
+ main
     parameters: Optional[Dict[str, object]] = None,
 ) -> SimulationResult:
     """Compute standard OS scheduling metrics from execution results."""

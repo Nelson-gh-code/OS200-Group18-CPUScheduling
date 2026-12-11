@@ -1,0 +1,18 @@
+{
+  "description": "Mixed interactive & batch workload for comparing MLFQ vs RR vs SRTF.",
+  "quantum": 2,
+  "aging_interval": 4,
+  "mlfq_quanta": [2, 4, 8],
+  "boost_interval": 20,
+  "context_switch_cost": 1,
+  "processes": [
+    {"pid": "P1", "arrival_time": 0, "burst_time": 14, "priority": 3},
+    {"pid": "P2", "arrival_time": 1, "burst_time": 2, "priority": 2},
+    {"pid": "P3", "arrival_time": 3, "burst_time": 1, "priority": 1},
+    {"pid": "P4", "arrival_time": 4, "burst_time": 7, "priority": 4},
+    {"pid": "P5", "arrival_time": 6, "burst_time": 2, "priority": 1},
+    {"pid": "P6", "arrival_time": 8, "burst_time": 10, "priority": 5},
+    {"pid": "P7", "arrival_time": 10, "burst_time": 3, "priority": 2},
+    {"pid": "P8", "arrival_time": 12, "burst_time": 2, "priority": 0}
+  ]
+}
