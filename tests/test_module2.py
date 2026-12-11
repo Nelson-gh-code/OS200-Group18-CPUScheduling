@@ -49,7 +49,11 @@ class TestModule2Scheduling(unittest.TestCase):
 
     def test_invalid_quantum_raises_error(self):
         with self.assertRaises(ValueError):
-            round_robin(self.processes, quantum=0)       
+            round_robin(self.processes, quantum=0)
+
+    def test_priority_aging_with_quantum_2(self):
+     timeline, rows = priority_aging(self.processes, quantum=2, age_every=2)
+     self.assertEqual(len(rows), 3)       
 
 if __name__ == "__main__":
     unittest.main()
