@@ -46,5 +46,10 @@ class TestModule2Scheduling(unittest.TestCase):
             timeline, rows = round_robin(procs, quantum=2)
             self.assertEqual(len(rows), 3)
 
+
+    def test_invalid_quantum_raises_error(self):
+        with self.assertRaises(ValueError):
+            round_robin(self.processes, quantum=0)       
+
 if __name__ == "__main__":
     unittest.main()
