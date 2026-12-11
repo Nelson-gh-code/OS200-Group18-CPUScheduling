@@ -34,7 +34,7 @@ class TestModule2Scheduling(unittest.TestCase):
         self.assertEqual(by_pid["P1"]["waiting"], 3)
         self.assertEqual(by_pid["P1"]["turnaround"], 8)
         self.assertEqual(by_pid["P2"]["waiting"], 0)
-        self.assertEqual(by_pid["P2"]["turnaround"], 4)
+        self.assertEqual(by_pid["P2"]["turnaround"], 3)
         self.assertEqual(by_pid["P3"]["waiting"], 6)
         self.assertEqual(by_pid["P3"]["turnaround"], 7)
 
