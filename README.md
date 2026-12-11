@@ -49,7 +49,12 @@ python --version
 ---
 
 ## How to Run
+### Module 2: Round Robin & Priority Scheduling with Aging
+Implemented in `module2_rr_priority.py` with unit tests in `tests/test_module2.py`.
 
+Run Module 2 unit tests:
+```bash
+python -m unittest tests/test_module2.py -v
  module1-core-components
 ### 1. Visual GUI Simulator (Animated Gantt Charts + Live Controls)
 ```bash
