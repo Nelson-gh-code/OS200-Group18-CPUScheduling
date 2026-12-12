@@ -1,14 +1,14 @@
-Group Number: NN (replace NN with your assigned group number)
+Group Number: 18(replace NN with your assigned group number)
 Option: #1 - CPU Scheduling Simulator
 
 1. Nelson Joseph
    Index Number: 225IT01000181
-   GitHub Username: <enter-github-username>
+   GitHub Username: Nelson-gh-code
    Module Owned: Module 1 - FCFS and SJF / SRTF
 
 2. Livingstone Emmanuel
    Index Number: 225IT02000181
-   GitHub Username: <enter-github-username>
+   GitHub Username: mannystone8-pixel
    Module Owned: Module 2 - Round Robin and Priority with Aging
 
 3. Kusi Paul
