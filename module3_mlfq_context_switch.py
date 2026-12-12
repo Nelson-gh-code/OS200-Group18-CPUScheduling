@@ -172,11 +172,47 @@ def analyze_context_switch_impact(
             )
     return rows
 
+def _print_report(processes, quanta, boost, cs_cost) -> None:
+    res = mlfq(processes, quanta, boost, cs_cost)
+    print(f"\nMLFQ | quanta={list(quanta)} boost={boost} context-switch cost={cs_cost}")
+    print("Gantt: " + " | ".join(
+        f"{s.label}[{s.start_time}-{s.end_time}]" + (f"(Q{s.queue_level})" if s.queue_level is not None else "")
+        for s in res.gantt_chart))
+    print(f"{'PID':<5}{'AT':>4}{'BT':>4}{'CT':>5}{'TAT':>5}{'WT':>5}{'RT':>5}")
+    for r in res.process_results:
+        print(f"{r.pid:<5}{r.arrival_time:>4}{r.burst_time:>4}{r.completion_time:>5}"
+              f"{r.turnaround_time:>5}{r.waiting_time:>5}{r.response_time:>5}")
+    print(f"Avg WT={res.avg_waiting_time:.2f}  Avg TAT={res.avg_turnaround_time:.2f}  "
+          f"Avg RT={res.avg_response_time:.2f}  CPU={res.cpu_utilization:.1f}%  "
+          f"switches={res.context_switches}  switch time={res.context_switch_time}  end={res.makespan}")
+
+
+def main() -> None:
+    import argparse
+    from pathlib import Path
+
+    from input_loader import load_processes
+
+    parser = argparse.ArgumentParser(description="Module 3: MLFQ and context-switch cost")
+    parser.add_argument("--input", type=Path,
+                        default=Path(__file__).resolve().parent / "inputs" / "basic_processes.csv")
+    parser.add_argument("--quanta", default="2,4,8", help="turn length of each queue, e.g. 2,4,8")
+    parser.add_argument("--boost", type=int, default=20, help="priority boost interval (0 = off)")
+    parser.add_argument("--cs-cost", type=int, default=0, help="context-switch cost")
+    args = parser.parse_args()
+
+    processes, _ = load_processes(args.input)
+    quanta = tuple(int(x) for x in args.quanta.split(",") if x.strip())
+    _print_report(processes, quanta, args.boost or None, args.cs_cost)
+
+    print("\nContext-switch cost sensitivity")
+    print(f"{'cost':>5}{'switches':>10}{'switch time':>13}{'end':>6}{'Avg WT':>9}")
+    rows = analyze_context_switch_impact(
+        processes, {"MLFQ": lambda p, c: mlfq(p, quanta, args.boost or None, c)}, (0, 1, 2, 3))
+    for r in rows:
+        print(f"{r['cs_cost']:>5}{r['context_switches']:>10}{r['cs_overhead_time']:>13}"
+              f"{r['makespan']:>6}{r['avg_waiting_time']:>9.2f}")
+
 
 if __name__ == "__main__":
-    sample = [Process("P1", 0, 9), Process("P2", 3, 3)]
-    for cost in (0, 1):
-        res = mlfq(sample, context_switch_cost=cost, boost_interval=6)
-        print(f"\nMLFQ with context-switch cost {cost}")
-        print(" | ".join(f"{s.label}[{s.start_time}-{s.end_time}]" for s in res.gantt_chart))
-        print(f"Avg WT={res.avg_waiting_time:.2f}, switches={res.context_switches}, end={res.makespan}")
+    main()
