@@ -9,42 +9,61 @@ from collections import deque
 QUANTA = (2, 4, 8)  # turn length for Q0, Q1, Q2
 
 
-def simple_mlfq(bursts, quanta=QUANTA, cs_cost=0):
+def simple_mlfq(processes, quanta=QUANTA, cs_cost=0):
     """
-    First version: all processes arrive at time 0.
-    bursts is a dictionary such as {"P1": 9, "P2": 3}.
+    processes is a dictionary: {pid: (arrival_time, burst_time)}.
     Returns a list of (pid, start, end, queue_level).
     """
     queues = [deque() for _ in quanta]
-    for pid in bursts:
-        queues[0].append(pid)  # everyone starts in the top queue
-
-    remaining = dict(bursts)
+    waiting = sorted(processes, key=lambda p: processes[p][0])  # not arrived yet
+    remaining = {pid: burst for pid, (_, burst) in processes.items()}
+    used = {pid: 0 for pid in processes}  # time used in the current turn
     timeline = []
     time = 0
-    last_pid = None
+    current, level, last_pid = None, 0, None
 
-    while any(queues):
-        # pick the highest queue that has a process waiting
-        level = next(i for i, q in enumerate(queues) if q)
-        pid = queues[level].popleft()
-        if last_pid is not None and last_pid != pid:
-            time += cs_cost
-        last_pid = pid
+    while any(remaining.values()):
+        # new arrivals join the top queue
+        while waiting and processes[waiting[0]][0] <= time:
+            queues[0].append(waiting.pop(0))
 
-        run = min(quanta[level], remaining[pid])
-        timeline.append((pid, time, time + run, level))
-        time += run
-        remaining[pid] -= run
+        # a process in a higher queue interrupts the running one
+        if current and any(queues[:level]):
+            queues[level].appendleft(current)
+            current = None
 
-        if remaining[pid] > 0:
-            # used the whole turn and not finished: move down one queue
-            lower = min(level + 1, len(quanta) - 1)
-            queues[lower].append(pid)
+        if current is None:
+            if not any(queues):
+                time += 1  # CPU is idle
+                continue
+            level = next(i for i, q in enumerate(queues) if q)
+            current = queues[level].popleft()
+            if last_pid is not None and last_pid != current:
+                time += cs_cost
+            last_pid = current
+
+        # run for one time unit
+        last = timeline[-1] if timeline else None
+        if last and (last[0], last[2], last[3]) == (current, time, level):
+            timeline[-1] = (current, last[1], time + 1, level)
+        else:
+            timeline.append((current, time, time + 1, level))
+        time += 1
+        remaining[current] -= 1
+        used[current] += 1
+
+        if remaining[current] == 0:
+            current = None
+        elif used[current] == quanta[level]:
+            # used the whole turn: move down one queue
+            used[current] = 0
+            queues[min(level + 1, len(quanta) - 1)].append(current)
+            current = None
 
     return timeline
 
 
 if __name__ == "__main__":
-    for pid, start, end, level in simple_mlfq({"P1": 9, "P2": 3}, cs_cost=1):
+    sample = {"P1": (0, 9), "P2": (3, 3)}  # (arrival, burst)
+    for pid, start, end, level in simple_mlfq(sample):
         print(f"{start:>2} to {end:<2}  {pid}  (Q{level})")
