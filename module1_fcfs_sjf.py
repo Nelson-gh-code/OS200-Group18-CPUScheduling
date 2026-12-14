@@ -129,7 +129,7 @@ def _run_non_preemptive(
     )
 
 
-def fcfs(processes: List[Process], context_switch_cost: int = 0) -> SimulationResult:
+def fcfs(processes: List[Process], tie_break: str = "arrival_pid", context_switch_cost: int = 0) -> SimulationResult:
     """
     First-Come, First-Served (Non-Preemptive).
     Tie-breaker: earlier arrival_time, then lexicographical PID.
@@ -142,7 +142,7 @@ def fcfs(processes: List[Process], context_switch_cost: int = 0) -> SimulationRe
     )
 
 
-def sjf(processes: List[Process], context_switch_cost: int = 0) -> SimulationResult:
+def sjf(processes: List[Process], tie_break: str = "arrival_pid", context_switch_cost: int = 0) -> SimulationResult:
     """
     Shortest Job First (Non-Preemptive).
     Tie-breaker: smaller burst_time, then earlier arrival_time, then PID.
@@ -155,7 +155,7 @@ def sjf(processes: List[Process], context_switch_cost: int = 0) -> SimulationRes
     )
 
 
-def srtf(processes: List[Process], context_switch_cost: int = 0) -> SimulationResult:
+def srtf(processes: List[Process], tie_break: str = "arrival_pid", context_switch_cost: int = 0) -> SimulationResult:
     """
     Shortest Remaining Time First (Preemptive SJF).
     Tie-breaker: smaller remaining_time, then earlier arrival_time, then PID.
